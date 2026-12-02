@@ -1810,3 +1810,37 @@ button {
     scroll-margin-top: 24px;
   }
 }
+
+/* ---------- barra: cócteles tocables ---------- */
+
+.barra {
+  display: grid;
+  gap: 8px;
+}
+
+.barra .plato {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: rgba(243, 231, 211, 0.03);
+  text-align: left;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.barra .plato[aria-pressed='true'] {
+  border-color: var(--tinte);
+  background: color-mix(in srgb, var(--tinte) 15%, transparent);
+}
+
+.barra .plato-precio {
+  color: var(--tinte);
+}
+
+@media (hover: hover) {
+  .barra .plato:hover {
+    border-color: color-mix(in srgb, var(--tinte) 60%, transparent);
+  }
+}

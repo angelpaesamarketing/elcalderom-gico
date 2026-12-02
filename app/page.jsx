@@ -51,6 +51,8 @@ export default function Home() {
   const [tinte, setTinte] = useState(null);
   // las dos pociones elegidas para la clase; viajan hasta la reserva
   const [elegidas, setElegidas] = useState([]);
+  // la bebida de la barra que se está mirando: cambia el objeto flotante
+  const [bebida, setBebida] = useState(null);
   const [pulso, setPulso] = useState(0);
   // poción de quien te mandó el enlace, si vienes de uno compartido
   const [reto, setReto] = useState(null);
@@ -185,6 +187,7 @@ export default function Home() {
   const abrir = (id, origen = 'menu') => {
     setSeleccion(id);
     setTinte(null);
+    setBebida(null);
     setMenu(false);
     medir('seccion_abierta', { seccion: id, origen });
   };
@@ -211,6 +214,12 @@ export default function Home() {
     if (color) setPulso((n) => n + 1);
   };
 
+  const mirarBebida = (b) => {
+    setBebida(b);
+    teñir(b ? { potion: b.color, glow: b.brillo } : null);
+    if (b) medir('coctel_visto', { coctel: b.id });
+  };
+
   // el selector de pociones manda el id de la que se está mirando
   const mirarPocion = (id) =>
     teñir(id ? { potion: POCION[id].color, glow: POCION[id].brillo } : null);
@@ -218,6 +227,7 @@ export default function Home() {
   const volver = () => {
     setSeleccion(null);
     setTinte(null);
+    setBebida(null);
   };
 
   const enTest = seleccion === 'test';
@@ -260,6 +270,7 @@ export default function Home() {
             disparo={`${seleccion ?? ''}|${pulso}`}
             onSelect={(id) => (id === 'reservas' ? reservar('mesa', '', 'orbita') : abrir(id, 'orbita'))}
             giro={giro}
+            relevo={bebida?.imagen ?? null}
           />
         ) : (
           <img className="escena-respaldo" src="/caldero/caldero-respaldo.webp" alt="" />
@@ -432,6 +443,8 @@ export default function Home() {
               elegidas={elegidas}
               alElegir={setElegidas}
               alMirar={mirarPocion}
+              bebida={bebida?.id ?? null}
+              alMirarBebida={mirarBebida}
             />
 
             {activa.id === 'llegar' && (

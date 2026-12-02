@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useTexture, Html } from '@react-three/drei';
+import { BARRA } from '@/lib/carta';
 
 // En ancho la órbita es horizontal y elíptica: aplastada en profundidad para
 // que el objeto de delante no se eche encima de la cámara.
@@ -44,9 +45,19 @@ function crearHalo() {
   return textura;
 }
 
-function Orbe({ opcion, textura, indice, total, seleccion, onSelect, giro, motion, forma, destino: DESTINO, compacto }) {
+function Orbe({ opcion, textura: texturaBase, relevo, indice, total, seleccion, onSelect, giro, motion, forma, destino: DESTINO, compacto }) {
   const grupo = useRef(null);
   const sprite = useRef(null);
+
+  // El objeto puede convertirse en otro (la jarra, en el cóctel que se ha
+  // tocado). No se cambia de golpe: gira como una moneda y a mitad de la
+  // primera vuelta, cuando está de canto y no se ve, se le cambia la imagen.
+  const textura = relevo ?? texturaBase;
+  const mostrada = useRef(texturaBase);
+  const vuelta = useRef(null);
+  useEffect(() => {
+    if (textura !== mostrada.current) vuelta.current = 0;
+  }, [textura]);
   const halo = useRef(null);
   const etiqueta = useRef(null);
   const texturaHalo = useMemo(() => (opcion.destacado ? crearHalo() : null), [opcion.destacado]);
@@ -109,7 +120,20 @@ function Orbe({ opcion, textura, indice, total, seleccion, onSelect, giro, motio
     const base =
       forma.tamano * opcion.escala * realce * (elegido ? 1.2 : 1) * (encima && !seleccion ? 1.18 : 1);
     const escala = base * (1 - fuera.current);
-    s.scale.setScalar(Math.max(0.001, escala));
+    let canto = 1;
+    if (vuelta.current !== null) {
+      vuelta.current += delta * (motion > 0 ? 11 : 60);
+      if (vuelta.current >= Math.PI / 2 && mostrada.current !== textura) {
+        mostrada.current = textura;
+        s.material.map = textura;
+        s.material.needsUpdate = true;
+      }
+      // vuelta y media: termina de cara, con la imagen nueva
+      if (vuelta.current >= Math.PI * 3) vuelta.current = null;
+      else canto = Math.abs(Math.cos(vuelta.current));
+    }
+    const tamano = Math.max(0.001, escala);
+    s.scale.set(tamano * Math.max(0.02, canto), tamano, tamano);
 
     // en la noria no hay delante ni detrás: todos se ven por igual
     const profundidad = forma.vertical
@@ -183,7 +207,7 @@ function Orbe({ opcion, textura, indice, total, seleccion, onSelect, giro, motio
           document.body.style.cursor = '';
         }}
       >
-        <spriteMaterial map={textura} transparent opacity={0} depthWrite={false} toneMapped={false} />
+        <spriteMaterial map={texturaBase} transparent opacity={0} depthWrite={false} toneMapped={false} />
       </sprite>
 
       {!seleccion && (
@@ -207,21 +231,25 @@ function Orbe({ opcion, textura, indice, total, seleccion, onSelect, giro, motio
   );
 }
 
-export default function OrbitItems({ opciones, seleccion, onSelect, giro, motion = 1, compacto }) {
+export default function OrbitItems({ opciones, seleccion, onSelect, giro, motion = 1, compacto, relevo }) {
   const texturas = useTexture(opciones.map((o) => `/recortables/${o.icon}.webp`));
+
+  // las imágenes de la barra, cargadas de antemano para que el giro no espere
+  const nombres = useMemo(() => [...new Set(BARRA.map((b) => b.imagen).filter(Boolean))], []);
+  const relevos = useTexture(nombres.map((n) => `/recortables/${n}.webp`));
   const { gl } = useThree();
   const forma = compacto ? ESTRECHA : ANCHA;
   const destino = compacto ? DESTINO_ESTRECHA : DESTINO_ANCHA;
 
   useMemo(() => {
-    texturas.forEach((t) => {
+    [...texturas, ...relevos].forEach((t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = gl.capabilities.getMaxAnisotropy();
       t.minFilter = THREE.LinearMipmapLinearFilter;
       t.generateMipmaps = true;
       t.needsUpdate = true;
     });
-  }, [texturas, gl]);
+  }, [texturas, relevos, gl]);
 
   return (
     <group>
@@ -230,6 +258,12 @@ export default function OrbitItems({ opciones, seleccion, onSelect, giro, motion
           key={opcion.id}
           opcion={opcion}
           textura={texturas[indice]}
+          // solo el objeto de la sección abierta se convierte en otra cosa
+          relevo={
+            relevo && seleccion === opcion.id && nombres.includes(relevo)
+              ? relevos[nombres.indexOf(relevo)]
+              : null
+          }
           indice={indice}
           total={opciones.length}
           seleccion={seleccion}

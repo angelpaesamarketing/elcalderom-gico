@@ -35,6 +35,7 @@ export default function Scene({
   onSelect,
   giro,
   volar,
+  relevo,
 }) {
   const { camera, size } = useThree();
   const compacto = size.width < 900;
@@ -178,6 +179,7 @@ export default function Scene({
           giro={giro}
           motion={motion}
           compacto={compacto}
+          relevo={relevo}
         />
       </Suspense>
 

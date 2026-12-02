@@ -33,7 +33,33 @@ function Platos({ lista }) {
 
 // El contenido propio de cada opción. `alReservar` abre el formulario con el
 // tipo ya elegido; `alTest` arranca "¿Qué poción eres?".
-export default function Detalle({ id, reserva, alReservar, alTest, elegidas, alElegir, alMirar }) {
+// La barra: cada bebida es un botón. Al tocarla, el objeto flotante gira y
+// se convierte en ese cóctel, y el caldero toma su color.
+function Barra({ bebida, alMirarBebida }) {
+  return (
+    <div className="barra">
+      {BARRA.map((b) => (
+        <button
+          key={b.id}
+          type="button"
+          className="plato"
+          aria-pressed={bebida === b.id}
+          style={{ '--tinte': b.color }}
+          onClick={() => alMirarBebida(bebida === b.id ? null : b)}
+        >
+          <div className="plato-linea">
+            <span className="pociones-gota" aria-hidden="true" />
+            <span className="plato-nombre">{b.nombre}</span>
+            <span className="plato-precio">{b.precio} €</span>
+          </div>
+          <p>{b.desc}</p>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function Detalle({ id, reserva, alReservar, alTest, elegidas, alElegir, alMirar, bebida, alMirarBebida }) {
   if (id === 'reservas') {
     return (
       <div className="detalle">
@@ -67,8 +93,8 @@ export default function Detalle({ id, reserva, alReservar, alTest, elegidas, alE
     return (
       <div className="detalle">
         <div className="grupo">
-          <h3>Pociones y brebajes</h3>
-          <Platos lista={BARRA} />
+          <h3>Toca uno para verlo servido</h3>
+          <Barra bebida={bebida} alMirarBebida={alMirarBebida} />
         </div>
         <p className="nota">
           Para la barra no hace falta reservar, pero viernes y sábado es buena idea.
