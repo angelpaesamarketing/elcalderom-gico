@@ -1759,3 +1759,54 @@ button {
     top: 0;
   }
 }
+
+
+.modulo {
+  position: relative;
+}
+
+.modulo-carga {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  font-size: 0.86rem;
+  color: #6b6472;
+}
+
+.modulo iframe {
+  position: relative;
+}
+
+/* en vertical la copa fija se comía media hoja: se encoge */
+@media (max-width: 899px) {
+  .copa {
+    width: 92px;
+  }
+
+  .pociones-copa {
+    min-height: 0;
+    gap: 14px;
+    padding: 10px 14px;
+  }
+
+  .pociones-copa .pociones-receta {
+    display: none;
+  }
+}
+
+
+/* margen para que el salto al paso no quede debajo de la cabecera */
+.ficha-paso,
+.reserva {
+  scroll-margin-top: 150px;
+}
+
+@media (max-width: 899px) {
+  .ficha-paso,
+  .reserva {
+    scroll-margin-top: 24px;
+  }
+}

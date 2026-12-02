@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Pociones from '@/components/Pociones';
 import { MAX_POCIONES, POCION, TIPOS_RESERVA } from '@/lib/experiencias';
 import { LOCAL } from '@/lib/local';
@@ -195,6 +195,21 @@ export default function Reserva({ tipoInicial = 'mesa', nota = '', elegidas, alE
   const [tipo, setTipo] = useState(tipoInicial);
   const [paso, setPaso] = useState('ficha');
   const [copiado, setCopiado] = useState(false);
+  const raiz = useRef(null);
+
+  // Al cambiar de paso o de tipo se vuelve arriba: el botón de continuar
+  // está al final de la ficha, y sin esto el módulo aparecía a media página
+  // y el recado con las pociones quedaba fuera de la vista.
+  const estrenado = useRef(false);
+  useEffect(() => {
+    if (!estrenado.current) {
+      estrenado.current = true;
+      return;
+    }
+    // al principio del paso, no de todo el panel: así el módulo queda cerca
+    const inicio = raiz.current?.querySelector('.ficha-paso') ?? raiz.current;
+    inicio?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [paso, tipo]);
 
   const elegido = TIPOS_RESERVA.find((t) => t.id === tipo) ?? TIPOS_RESERVA[0];
   const esClase = tipo === 'clase';
@@ -226,7 +241,7 @@ export default function Reserva({ tipoInicial = 'mesa', nota = '', elegidas, alE
   };
 
   return (
-    <div className="reserva">
+    <div className="reserva" ref={raiz}>
       <fieldset className="reserva-tipos">
         <legend>¿Qué quieres?</legend>
         {TIPOS_RESERVA.map((t) => (
@@ -323,6 +338,10 @@ export default function Reserva({ tipoInicial = 'mesa', nota = '', elegidas, alE
 
           {/* key: al cambiar de módulo se monta un iframe nuevo, no se navega el viejo */}
           <div className="modulo" key={elegido.via}>
+            {/* se ve mientras carga el módulo, que tapa este texto al llegar */}
+            <span className="modulo-carga" aria-hidden="true">
+              Cargando {elegido.via === 'tienda' ? 'la tienda' : 'las reservas'} del local…
+            </span>
             <iframe
               src={LOCAL[elegido.via]}
               title={elegido.via === 'tienda' ? 'Comprar tarjeta regalo' : 'Reservar en El Caldero Mágico'}

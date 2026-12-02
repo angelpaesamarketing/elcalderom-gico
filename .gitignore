@@ -4,3 +4,6 @@ out/
 .DS_Store
 *.log
 .env*.local
+
+# el presupuesto lleva precios y datos fiscales: no va al repositorio
+presupuesto/

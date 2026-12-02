@@ -357,7 +357,7 @@ export default function Home() {
       </div>
 
       {/* Órbita: el caldero es el menú */}
-      <section className="portada" aria-hidden={Boolean(seleccion)}>
+      <section className="portada" aria-hidden={Boolean(seleccion)} inert={Boolean(seleccion)}>
         <h1>
           <Letras texto="El Caldero" retardo={2.5} />
           <br />
