@@ -133,6 +133,9 @@ export default function Detalle({ id, reserva, alReservar, alTest, elegidas, alE
           >
             {elegidas.length === MAX_POCIONES ? 'Reservar la clase con estas dos' : 'Reservar la clase'}
           </button>
+          <button className="boton boton-fantasma" type="button" onClick={() => alReservar('curso')}>
+            Con comida o cena: Curso homologado
+          </button>
           <button className="boton boton-fantasma" type="button" onClick={alTest}>
             ¿No sabes cuáles? Que decida el sombrero
           </button>
@@ -149,7 +152,7 @@ export default function Detalle({ id, reserva, alReservar, alTest, elegidas, alE
           <p className="nota">{CHOCOLATEADAS.desc}</p>
           <Datos pares={CHOCOLATEADAS.datos} />
           <button className="boton boton-fantasma" type="button" onClick={() => alReservar('chocolate')}>
-            Reservar chocolateadas
+            Pedir chocolateadas
           </button>
         </div>
       </div>

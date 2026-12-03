@@ -28,15 +28,14 @@ function franjas([desde, hasta]) {
 // Solicitud para eventos y grupos, que el local gestiona hablando. No
 // consulta disponibilidad: compone el mensaje y lo manda por WhatsApp o por
 // correo. Por eso en ningún sitio dice "reserva confirmada".
-function Solicitud({ nota }) {
-  const tipo = 'evento';
+function Solicitud({ nota, tipo }) {
   const [fecha, setFecha] = useState('');
   const [hora, setHora] = useState('');
-  const [personas, setPersonas] = useState(12);
+  const elegido = TIPOS_RESERVA.find((t) => t.id === tipo);
+  const [personas, setPersonas] = useState(elegido.personas);
   const [nombre, setNombre] = useState('');
   const [comentario, setComentario] = useState(nota);
 
-  const elegido = TIPOS_RESERVA.find((t) => t.id === tipo);
   const conFecha = true;
 
   const dia = fecha ? new Date(`${fecha}T12:00:00`) : null;
@@ -53,7 +52,7 @@ function Solicitud({ nota }) {
 
   const mensaje = [
     `Hola, soy ${nombre.trim() || '…'}.`,
-    'Quiero organizar un evento o venir en grupo.',
+    elegido.asunto,
     conFecha && fecha && !cerrado ? `Día: ${fechaLarga}${hora ? ` a las ${hora}` : ''}.` : null,
     conFecha ? `Personas: ${personas}.` : null,
     comentario.trim() ? `Nota: ${comentario.trim()}` : null,
@@ -72,8 +71,7 @@ function Solicitud({ nota }) {
   return (
     <form className="reserva" onSubmit={(evento) => evento.preventDefault()}>
       <p className="nota">
-        Cumpleaños, empresas, despedidas o más de diez personas: cuéntanos y te lo
-        preparamos a medida.
+        {elegido.entrada}
       </p>
       {conFecha && (
         <>
@@ -212,7 +210,8 @@ export default function Reserva({ tipoInicial = 'mesa', nota = '', elegidas, alE
   }, [paso, tipo]);
 
   const elegido = TIPOS_RESERVA.find((t) => t.id === tipo) ?? TIPOS_RESERVA[0];
-  const esClase = tipo === 'clase';
+  // la clase sola y el curso (comida + pociones) piden los dos cócteles
+  const esClase = Boolean(elegido.pociones);
   const faltan = esClase ? MAX_POCIONES - elegidas.length : 0;
 
   const elegir = (id) => {
@@ -259,7 +258,7 @@ export default function Reserva({ tipoInicial = 'mesa', nota = '', elegidas, alE
         ))}
       </fieldset>
 
-      {elegido.via === 'solicitud' && <Solicitud nota={nota} />}
+      {elegido.via === 'solicitud' && <Solicitud key={tipo} nota={nota} tipo={tipo} />}
 
       {elegido.via !== 'solicitud' && paso === 'ficha' && (
         <div className="ficha">
@@ -334,7 +333,11 @@ export default function Reserva({ tipoInicial = 'mesa', nota = '', elegidas, alE
             </div>
           )}
 
-          {elegido.aviso && <p className="reserva-aviso">{elegido.aviso}</p>}
+          {elegido.producto && (
+            <p className="reserva-aviso">
+              En el desplegable «Seleccione un producto», elige <strong>{elegido.producto}</strong>.
+            </p>
+          )}
 
           {/* key: al cambiar de módulo se monta un iframe nuevo, no se navega el viejo */}
           <div className="modulo" key={elegido.via}>
